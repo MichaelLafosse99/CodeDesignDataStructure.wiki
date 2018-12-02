@@ -174,3 +174,515 @@ Code Design and Data Structures
   - **Preconditions:** A root exists.
   - **Postconditions:** The root is displayed.
   - **Visibility:** Public
+
+### Class Information
+
+- **Name:** CDDS_BinaryTreesApp
+  - **Description:** This class is what starts up, updates, and shut down the program.
+  - **Base Class:** aie::Application
+
+### Class Attributes
+
+- **Name:** m_2dRenderer
+  - **Description:** This variable is used to draw text and sprites
+  - **Type:** aie::Renderer2D*
+  - **Range of Acceptable Values:** Any aie::Renderer2D
+- **Name:** m_binaryTree
+  - **Description:** This variable is creating an instance of binary tree.
+  - **Type:** BinaryTree
+  - **Range of Acceptable Values:** Any BinaryTree
+- **Name:** m_selectedNode
+  - **Description:** This is a pointer of type TreeNode, that is used to point to a value inserted, and is used in drawing the node.
+  - **Type:** TreeNode*
+  - **Range of Acceptable Values:** Any TreeNode.
+
+### Class Operations
+
+- **Prototype:** CDDS_BinaryTreesApp()
+  - **Description:** A constructor for Binary Trees App.
+  - **Preconditions:** N/A
+  - **Postconditions:** N/A
+  - **Visibility:** Public
+- **Prototype:** ~CDDS_BinaryTreesApp()
+  - **Description:** A destructor for Binary Trees App.
+  - **Preconditions:** N/A
+  - **Postconditions:** N/A
+  - **Visibility:** Public
+
+### III. Implementation Documentation
+
+### TreeNode.h
+
+```cpp
+#pragma once
+#include "Application2D.h"
+
+class TreeNode
+{
+private:
+	int m_value;
+
+	// node's children
+	TreeNode* m_left;
+	TreeNode* m_right;
+public:
+	TreeNode(int value);
+	~TreeNode();
+	//Returns true if the left or right isn't set to nullptr
+	bool hasLeft() { return (m_left != nullptr); }
+	bool hasRight() { return (m_right != nullptr); }
+	//Data returns the value of a node, left and right
+	//return the value of the current node left and/or right children.
+	int getData() { return m_value; }
+	TreeNode* getLeft() { return m_left; }
+	TreeNode* getRight() { return m_right; }
+	//This sets the values of either the current node, current nodes left child,
+	//or current nodes right child.
+	void setData(int value) { m_value = value; }
+	void setLeft(TreeNode* node) { m_left = node; }
+	void setRight(TreeNode* node) { m_right = node; }
+	
+	void draw(aie::Renderer2D*, int x, int y, aie::Font* g_systemFont, bool selected = false);
+};
+```
+
+### TreeNode.cpp
+
+```cpp
+#include "TreeNode.h"
+#include <iostream>;
+
+extern aie::Font* g_systemFont;
+//This is the constructior for a tree node, it gives it it's value
+//and a left and a right pointer.
+TreeNode::TreeNode(int value)
+{
+	m_value = value;
+	m_left = nullptr;
+	m_right = nullptr;
+}
+
+TreeNode::~TreeNode()
+{
+}
+
+void TreeNode::draw(aie::Renderer2D * renderer, int x, int y, aie::Font* g_systemFont, bool selected)
+{
+	static char buffer[10];
+
+	sprintf(buffer, "%d", m_value);
+
+	renderer->setRenderColour(.1, .4, .6);
+	renderer->drawCircle(x, y, 30);
+
+	if (selected == true)
+	{
+		renderer->setRenderColour(.5, .5, .5);
+	}
+	else
+	{
+		renderer->setRenderColour(0, 0, 0);
+	}
+	renderer->drawCircle(x, y, 28);
+
+	renderer->setRenderColour(1, 1, 1);
+	renderer->drawText(g_systemFont, buffer, x - 10, y - 10);
+}
+
+```
+
+### BinaryTree.h
+
+
+```cpp
+#pragma once
+#include "TreeNode.h"
+
+class BinaryTree
+{
+	struct Node;
+private:
+	//Find the node with the specified value.
+	bool findNode(int a_nSearchValue, TreeNode** ppOutNode, TreeNode** ppOutParent);
+	void draw(aie::Renderer2D* renderer, TreeNode*, int x, int y, int horizontalSpacing, aie::Font* g_systemFont, TreeNode* selected = nullptr);
+	//The root node of the tree
+	TreeNode* m_pRoot;
+
+public:
+	BinaryTree();
+	~BinaryTree();
+
+	bool isEmpty() const;
+	void insert(int a_nValue);
+	void remove(int a_nValue);
+	TreeNode* find(int a_nValue);
+	void draw(aie::Renderer2D* renderer, aie::Font* g_systemFont, TreeNode* selected = nullptr);
+};
+```
+
+### BinaryTree.cpp
+
+```cpp
+#include "BinaryTree.h"
+
+//constructor that sets the root to null.
+BinaryTree::BinaryTree()
+{
+	m_pRoot = nullptr;
+}
+
+BinaryTree::~BinaryTree()
+{
+
+}
+
+//if the root is null then the tree is empty.
+bool BinaryTree::isEmpty() const
+{
+	if (m_pRoot == nullptr)
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+//insert simply just inserts a new node into the tree.
+void BinaryTree::insert(int a_nValue)
+{
+	if (isEmpty())
+	{
+		//this makes a new node then assigns root to the newd pointer.
+		//setting the value as the root.
+		m_pRoot = new TreeNode(a_nValue);
+		return;
+	}
+
+	TreeNode* currentNode;
+	TreeNode* parentNode;
+	//creating a parentNode is the same thing as
+	//trailptr from linked list.
+	currentNode = m_pRoot;
+	parentNode = m_pRoot;
+
+	while (currentNode != nullptr)
+	{
+		//getLeft and getRight are just returning the left or right node,
+		//if there is any for the current node.
+
+		//The purpose of if the value is less than, greater than, or equal
+		//to the current node's data, is to see if the spot is taken or not.
+		if (a_nValue < currentNode->getData())
+		{
+			//this makes a new node to be inserted.
+			TreeNode* newd = new TreeNode(a_nValue);
+			parentNode = currentNode;
+			currentNode = currentNode->getLeft();
+			continue;
+		}
+		if (a_nValue > currentNode->getData())
+		{
+			TreeNode* newd = new TreeNode(a_nValue);
+			parentNode = currentNode;
+			currentNode = currentNode->getRight();
+			continue;
+		}
+		if (a_nValue == currentNode->getData())
+		{
+			return;
+		}
+	}
+
+	//setLeft and setRight are inserting the values in those
+	//said directions if they aren't taken.
+	if (a_nValue < parentNode->getData())
+	{
+		TreeNode* newd = new TreeNode(a_nValue);
+		parentNode->setLeft(newd);
+	}
+	if (a_nValue > parentNode->getData())
+	{
+		TreeNode* newd = new TreeNode(a_nValue);
+		parentNode->setRight(newd);
+	}
+}
+
+void BinaryTree::remove(int a_nValue)
+{
+	TreeNode* currentNode = m_pRoot;
+	TreeNode* parentNode = m_pRoot;
+
+	//This is a pointer of a pointer, it points to the
+	//address of the pointer it's pointing to.
+	TreeNode** ppOutCurrent = &currentNode;
+	TreeNode** ppOutParent = &parentNode;
+
+	if (findNode(a_nValue, ppOutCurrent, ppOutParent))
+	{
+		//Checking to see if the currentNode has a right branch.
+		if (currentNode->hasRight())
+		{
+			//This makes a "copy"  or iterator of the currentNode pointer
+			//basically just a way to iterate through the tree
+			TreeNode* ptrCurrent;
+			TreeNode* ptrParent;
+
+			ptrCurrent = *ppOutCurrent;
+			ptrParent = *ppOutParent;
+			//if the iterator current has a right branch it
+			if (ptrCurrent->hasRight())
+			{
+				//This sets the copy parent to the copy current,
+				//then sets the copy current to point to its right.
+				ptrParent = ptrCurrent;
+				ptrCurrent = ptrCurrent->getRight();
+			}
+			//This is to find the minimum value of the right branch.
+			while (ptrCurrent->hasLeft())
+			{
+				ptrParent = ptrCurrent;
+				ptrCurrent = ptrCurrent->getLeft();
+			}
+			//this is what sets the copy's value to the currentNode pointer's value.
+			currentNode->setData(ptrCurrent->getData());
+			//These two conditionals are what move the node around.
+			//This one sets the parents left, the current nodes right.
+			if (ptrParent->getLeft() == ptrCurrent)
+			{
+				ptrParent->setLeft(ptrCurrent->getRight());
+			}
+			//and this one sets the parents right the current nodes right
+			else if (ptrParent->getRight() == ptrCurrent)
+			{
+				ptrParent->setRight(ptrCurrent->getRight());
+			}
+
+			delete ptrCurrent;
+		}
+		//This is for if the current node doesn't have a right branch.
+		else
+		{
+			if (parentNode->getLeft() == currentNode)
+			{
+				parentNode->setLeft(currentNode->getLeft());
+			}
+			else if (parentNode->getRight() == currentNode)
+			{
+				parentNode->setRight(currentNode->getLeft());
+			}
+			else if (m_pRoot == currentNode)
+			{
+				m_pRoot = currentNode->getLeft();
+			}
+			delete currentNode;
+		}
+	}
+}
+//This function is what locates a node in the tree, if it exsists.
+TreeNode * BinaryTree::find(int a_nValue)
+{
+	TreeNode* currentNode;
+
+	currentNode = m_pRoot;
+	//The following conditionals check to see if the current nodes value is
+	//less than, greater than, or equal to the value "inserted" or chosen.
+	//Depending on the condition, it sets the currentNode pointer to the
+	//current nodes left, right, or it just returns itself.
+	while (currentNode != nullptr)
+	{
+		if (a_nValue < currentNode->getData())
+		{
+			currentNode = currentNode->getLeft();
+			continue;
+		}
+		if (a_nValue > currentNode->getData())
+		{
+			currentNode = currentNode->getRight();
+			continue;
+		}
+		if (a_nValue == currentNode->getData())
+		{
+			return currentNode;
+		}
+	}
+	return false;
+}
+//This draws the root
+void BinaryTree::draw(aie::Renderer2D * renderer, aie::Font* g_systemFont, TreeNode * selected)
+{
+	draw(renderer, m_pRoot, 640, 680, 640, g_systemFont, selected);
+}
+//This is similar to find, but is useful in the remove function.
+bool BinaryTree::findNode(int a_nSearchValue, TreeNode ** ppOutNode, TreeNode ** ppOutParent)
+{
+	TreeNode* currentNode;
+	TreeNode* parentNode;
+
+	currentNode = m_pRoot;
+	parentNode = m_pRoot;
+	//While the current node isn't nullptr, it checks to see
+	//if the search value is less than, greater than, or equal to
+	//the current nodes value. Until the value is found, the function
+	//searches through the tree. If not found, the function returns false.
+	//If found it sets both of the pointer of a pointer(s) to their matching pointers.
+	//Basically it helps change the value of the current node and parent node in the
+	//remove function, because in the remove function, the pointers are set to the root,
+	//the find functions sets the pointers in place where they need to be.
+	while(currentNode != nullptr)
+	{
+		if (a_nSearchValue == currentNode->getData())
+		{
+			*ppOutNode = currentNode;
+			*ppOutParent = parentNode;
+			return true;
+		}
+		else if (a_nSearchValue < currentNode->getData())
+		{
+				parentNode = currentNode;
+				currentNode = currentNode->getLeft();
+		}
+		else if (a_nSearchValue > currentNode->getData())
+		{
+				parentNode = currentNode;
+				currentNode = currentNode->getRight();
+		}
+	}
+	return false;
+}
+
+void BinaryTree::draw(aie::Renderer2D * renderer, TreeNode * pNode, int x, int y, int horizontalSpacing, aie::Font* g_systemFont, TreeNode * selected)
+{
+	horizontalSpacing /= 2;
+
+	if (pNode)
+	{
+		if (pNode->hasLeft())
+		{
+			renderer->setRenderColour(1, 1, 1);
+			renderer->drawLine(x, y, x - horizontalSpacing, y - 80);
+			draw(renderer, pNode->getLeft(), x - horizontalSpacing, y - 80, horizontalSpacing, g_systemFont, selected);
+		}
+		if (pNode->hasRight())
+		{
+			renderer->setRenderColour(1, 1, 1);
+			renderer->drawLine(x, y, x + horizontalSpacing, y - 80);
+			draw(renderer, pNode->getRight(), x + horizontalSpacing, y - 80, horizontalSpacing, g_systemFont,selected);
+		}
+		pNode->draw(renderer, x, y, g_systemFont, (selected == pNode));
+	}
+}
+```
+
+### CDDS_BinaryTreesApp.h
+
+```cpp
+#pragma once
+#include "Application.h"
+#include "Renderer2D.h"
+#include "BinaryTree.h"
+#include <Input.h>
+#include <imgui.h>
+#include <Font.h>
+
+class CDDS_BinaryTreesApp : public aie::Application
+{
+public:
+	CDDS_BinaryTreesApp();
+	~CDDS_BinaryTreesApp();
+
+	virtual bool startup();
+	virtual void shutdown();
+
+	virtual void update(float deltaTime);
+	virtual void draw();
+
+protected:
+
+	aie::Renderer2D*	m_2dRenderer;
+
+	BinaryTree			m_binaryTree;
+	TreeNode*			m_selectedNode;
+
+	float m_cameraX, m_cameraY;
+	float m_timer;
+};
+```
+
+### CDDS_BinaryTreesApp.cpp
+
+```cpp
+#include "CDDS_BinaryTreesApp.h"
+
+aie::Font* g_systemFont = nullptr;
+
+CDDS_BinaryTreesApp::CDDS_BinaryTreesApp()
+{
+
+}
+
+
+CDDS_BinaryTreesApp::~CDDS_BinaryTreesApp()
+{
+
+}
+
+bool CDDS_BinaryTreesApp::startup()
+{
+	m_2dRenderer = new aie::Renderer2D();
+	g_systemFont = new aie::Font("./font/consolas.ttf", 32);
+	return true;
+}
+
+void CDDS_BinaryTreesApp::shutdown()
+{
+	delete g_systemFont;
+	delete m_2dRenderer;
+}
+
+void CDDS_BinaryTreesApp::update(float deltaTime)
+{
+	aie::Input* input = aie::Input::getInstance();
+
+	static int value = 0;
+	ImGui::InputInt("Value", &value);
+
+	if (ImGui::Button("Insert", ImVec2(50, 0)))
+	{
+		m_binaryTree.insert(value);
+		m_selectedNode = m_binaryTree.find(value);
+	}
+	if (ImGui::Button("Remove", ImVec2(50, 0)))
+	{
+		m_binaryTree.remove(value);
+	}
+	if (ImGui::Button("Find", ImVec2(50, 0)))
+	{
+		m_selectedNode = m_binaryTree.find(value);
+	}
+	//exit the application
+	if (input->isKeyDown(aie::INPUT_KEY_ESCAPE))
+	{
+		quit();
+	}
+}
+
+void CDDS_BinaryTreesApp::draw()
+{
+	//wipe the screen to the background colour
+	clearScreen();
+
+	//begin drawing sprite
+	m_2dRenderer->begin();
+
+	//draw your stuff here!
+	m_binaryTree.draw(m_2dRenderer, g_systemFont, m_selectedNode);
+
+	//output some text
+	m_2dRenderer->drawText(g_systemFont, "Press ESC to quit", 0, 0);
+
+	//done drawing sprites
+	m_2dRenderer->end();
+}
+```
