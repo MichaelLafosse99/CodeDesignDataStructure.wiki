@@ -33,18 +33,55 @@ Code Design and Data Structures
 1. **System Architecture Description:**
 
 
-| 
+| TreeNode
 |:-----------
-| 
-| 
+|Private:|
+| - int m_value
+| - TreeNode* m_left
+| - TreeNode* m_right
+|Public:|
+| + TreeNode(int value)
+| + ~TreeNode()
+| + bool hasLeft()
+| + bool hasRight()
+| + int getData()
+| + TreeNode* getLeft()
+| + TreeNode* getRight()
+| + void setData(int value)
+| + void setLeft(TreeNode* node)
+| + void setRight(TreeNode* node)
+| + void draw(aie::Renderer2D*, int x, int y, aie::Font* g_systemFont, bool selected = false)
 
-|
+| BinaryTree
 |:------------
-|
-|
+|Private:|
+| - bool findNode(int a_nSearchValue, TreeNode** ppOutNode, TreeNode** ppOutParent)
+| - void draw(aie::Renderer2D* renderer, TreeNode*, int x, int y, int horizontalSpacing, aie::Font* g_systemFont, TreeNode* selected = nullptr)
+| - TreeNode* m_pRoot
+| Public:|
+| + BinaryTree()
+| + ~BinaryTree()
+| + bool isEmpty() const
+| + void insert(int a_nValue)
+| + void remove(int a_nValue)
+| + TreeNode* find(int a_nValue)
+| + void draw(aie::Renderer2D* renderer, aie::Font* g_systemFont, TreeNode* selected = nullptr)
 
+| CDDS_BinaryTreesApp
+|:------------
+| Public:|
+| + CDDS_BinaryTreesApp()
+| + ~CDDS_BinaryTreesApp()
+| + virtual bool startup()
+| + virtual void shutdown()
+| + virtual void update(float deltaTime)
+| + virtual void draw()
+| Protected:|
+| # aie::Renderer2D* m_2dRenderer
+| # BinaryTree m_binaryTree
+| # TreeNode* m_selectedNode
 
-2. **Information About The Objects**
+1. **Information About The Objects**
 
 ### Class Information
 
@@ -219,6 +256,26 @@ Code Design and Data Structures
   - **Preconditions:** N/A
   - **Postconditions:** N/A
   - **Visibility:** Public
+- **Prototype:** startup()
+  - **Description:** This is what "starts up" the program and renders the font.
+  - **Preconditions:** N/A
+  - **Postconditions:** Begins the program.
+  - **Visibility:** Protected
+- **Prototype:** shutdown()
+  - **Description:** deletes anything that was "newed up".
+  - **Preconditions:** N/A
+  - **Postconditions:** g_systemFont and m_2dRenderer are deleted.
+  - **Visibility:** Protected
+- **Prototype:** updated(float deltaTime)
+  - **Description:** This is what generates the buttons such as insert, find, and remove.
+  - **Preconditions:** N/A
+  - **Postconditions:** The buttons are drawn.
+  - **Visibility:** Protected
+- **Prototype:** draw()
+  - **Description:** This draw function clears the screen and draws everything for the binary tree.
+  - **Preconditions:** N/A
+  - **Postconditions:** Binary tree is drawn.
+  - **Visibility:** Protected.
 
 ### III. Implementation Documentation
 
