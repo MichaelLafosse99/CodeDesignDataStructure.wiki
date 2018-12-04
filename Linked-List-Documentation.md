@@ -46,9 +46,60 @@ Code Design and Data Structures
 
 1. **System Architecture Description:**
 
+| Templated<T<T>> Class linkedListType
+|:-----------
+|Protected:|
+| # int mCount
+| # nodeType<T<T>> *First
+| # nodeType<T<T>> *Last
+|Public:|
+| + const linkedListType<T<T>>& operator = (const linkedListType<T>&)
+| + void initializeList()
+| + bool isEmptyList() const
+| + void print() const
+| + int length() const
+| + void destroyList()
+| + T front() const
+| + T back() const
+| + virtual bool search(const T&) const = 0
+| + virtual void insertFirst(const T&) = 0
+| + virtual void insertLast(const T&) = 0
+| + virtual void deleteNode(const T&) = 0
+| + linkedListIterator<T<T>> begin()
+| + linkedListIterator<T<T>> end()
+| + linkedListType()
+| + linkedListType(const linkedListType<T<T>>&)
+| + ~linkedListType()
+|Private:|
+| - void copyList(const linkedListType<T<T>>&)
 
+| Templated<T<T>> Class unorderedLinkedList : public linkedListType<T>
+|:-----------
+|Public:|
+| + bool search(const T&) const override
+| + void insertFirst(const T&) override
+| + void insertLast(const T&) override
+| + void deleteNode(const T&) override
 
-2. **Information About The Objects**
+| Templated<T<T>> Struct nodeType
+|:-----------
+|Public:|
+| + T info
+| + nodeType* next
+
+| Templated<T<T>> Class linkedListIterator
+|:-----------
+|Private:|
+| - nodeType<T> *current
+|Public:|
+| + linkedListIterator()
+| + linkedListIterator(nodeType<T<T>>* ptr)
+| + T operator*()
+| + linkedListIterator<T> operator++()
+| + bool operator==(const linkedListIterator<T<T>>&) const
+| + bool operator!=(const linkedListIterator<T<T>>&) const
+
+1. **Information About The Objects**
 
 ### Class Information
 
