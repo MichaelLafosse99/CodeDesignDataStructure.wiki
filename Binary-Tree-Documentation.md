@@ -32,7 +32,6 @@ Code Design and Data Structures
 
 1. **System Architecture Description:**
 
-
 | TreeNode
 |:-----------
 |Private:|
@@ -121,7 +120,7 @@ Code Design and Data Structures
   - **Preconditions:** A node exists.
   - **Postconditions:** True is returned if the parent has a left child.
   - **Visibility:** Public
-  - - **Prototype:** bool hasRight()
+- **Prototype:** bool hasRight()
   - **Description:** returns true if the right child isn't set to nullptr.
   - **Preconditions:** A node exists.
   - **Postconditions:** True is returned if the parent has a right child.
