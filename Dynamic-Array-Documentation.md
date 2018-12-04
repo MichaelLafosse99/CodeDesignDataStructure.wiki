@@ -33,7 +33,7 @@ Code Design and Data Structures
 
 1. **System Architecture Description:**
 
-| Templated<Class Tem> Class MyDArray
+| Templated<Class Tem<t>> Class MyDArray
 |:------------
 |Private:|
 | - Tem * Data
