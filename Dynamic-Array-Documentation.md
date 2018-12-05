@@ -111,8 +111,8 @@ class MyDArray
 public:
 	MyDArray();
 	void CreateArray(int initialSize);
-	void displayValue();
-	void Delete(Tem);
+	Tem displayValue(int indexValue);
+	void Delete();
 	void Insert(Tem);
 	
 private:
@@ -145,36 +145,22 @@ template<class Tem>
  //This is just a simple way to return the values at every index,
  //mainly for debugging.
  template<class Tem>
-void MyDArray<Tem>::displayValue()
+Tem MyDArray<Tem>::displayValue(int indexValue)
  {
 	for (int i = 0; i < usedArray; i++)
 	{
 		std::cout << Data[i] << std::endl;
 		std::cout << std::endl;
 	}
+	return Data[indexValue];
  }
 
-//The way this delete works is, you put in the number you want to
-//delete, a new array is made, inside the for loop, while the data,
-//with the index of i, is not equal to the number you are trying to
-//delete, the new data's index increments and copies the data from
-//the first array, then the usedArray number decrements, the first
-//array is deleted and gets the values from the deleteArray.
+//The way this delete works is, it just removes the last used
+//value in the array.
 template<class Tem>
-void MyDArray<Tem>::Delete(Tem deletingValue)
+void MyDArray<Tem>::Delete()
 {
-	Tem *deleteArray = new Tem[fullArray];
-	int current = 0;
-	for (int i = 0; i < fullArray; i++)
-	{
-		if (Data[i] != deletingValue)
-		{
-			deleteArray[current++] = Data[i];
-		}
-	}
 	usedArray--;
-	delete Data;
-	Data = deleteArray;
 }
 
 //This is to insert the values into the array and their, indexes.
@@ -248,14 +234,14 @@ int main()
 	test.Insert(9);
 	test.Insert(10);
 	test.Insert(11);
-	test.displayValue();
+	test.displayValue(3);
 	//Result: Numbers 1-11 are displayed, and the size is set
 	//to 20.
 	system("cls");
 	//Expected: the value 2 should be removed from the array,
 	//and the usedArray size should be set to 10.
-	test.Delete(2);
-	test.displayValue();
+	test.Delete();
+	test.displayValue(3);
 	//Result: 2 is removed and the usedArray is set to 10.
 	return 0;
 }
